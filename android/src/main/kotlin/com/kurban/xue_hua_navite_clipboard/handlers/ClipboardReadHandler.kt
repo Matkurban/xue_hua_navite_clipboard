@@ -4,7 +4,6 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.os.Build
 import com.kurban.xue_hua_navite_clipboard.WireClipboardItem
 import com.kurban.xue_hua_navite_clipboard.WireClipboardReadOptions
 import com.kurban.xue_hua_navite_clipboard.WireCustomFormatEntry
@@ -22,18 +21,20 @@ class ClipboardReadHandler {
         if (clip.itemCount == 0) return emptyList()
 
         val description = clip.description
-        val extras = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) description?.extras else null
+        val extras =
+            description?.extras
         val markdownExtra = extras?.getString(ClipboardMimeTypes.MIME_MARKDOWN)
         val colorExtra = if (extras != null && extras.containsKey(ClipboardMimeTypes.MIME_COLOR)) {
             extras.getLong(ClipboardMimeTypes.MIME_COLOR)
         } else {
             null
         }
-        val fileCopyModeExtra = if (extras?.getString(ClipboardMimeTypes.MIME_FILE_COPY_MODE) == "cut") {
-            WireFileCopyMode.CUT
-        } else {
-            WireFileCopyMode.COPY
-        }
+        val fileCopyModeExtra =
+            if (extras?.getString(ClipboardMimeTypes.MIME_FILE_COPY_MODE) == "cut") {
+                WireFileCopyMode.CUT
+            } else {
+                WireFileCopyMode.COPY
+            }
 
         val requestedCustomSet = options.requestedCustomFormats.toSet()
         val targetFormat = options.targetFormat
@@ -63,24 +64,26 @@ class ClipboardReadHandler {
                         isAuxiliaryOnly = true
                     }
                 } else if (scheme == "content") {
-                    val mime = context.contentResolver.getType(uri) ?: uri.getQueryParameter("mime") ?: ""
+                    val mime =
+                        context.contentResolver.getType(uri) ?: uri.getQueryParameter("mime") ?: ""
                     val textLooksLikePath = !text.isNullOrBlank() && (
-                        text.startsWith("/") ||
-                            text.startsWith("file://") ||
-                            text.startsWith("content://")
-                        )
+                            text.startsWith("/") ||
+                                    text.startsWith("file://") ||
+                                    text.startsWith("content://")
+                            )
                     val isSharedFile = mime == ClipboardMimeTypes.MIME_SHARED_FILE || (
-                        textLooksLikePath &&
-                            extras?.containsKey(ClipboardMimeTypes.MIME_FILE_COPY_MODE) == true &&
-                            !mime.startsWith("image/") &&
-                            mime != ClipboardMimeTypes.MIME_RTF &&
-                            mime != ClipboardMimeTypes.MIME_APPLICATION_RTF
-                        )
+                            textLooksLikePath &&
+                                    extras?.containsKey(ClipboardMimeTypes.MIME_FILE_COPY_MODE) == true &&
+                                    !mime.startsWith("image/") &&
+                                    mime != ClipboardMimeTypes.MIME_RTF &&
+                                    mime != ClipboardMimeTypes.MIME_APPLICATION_RTF
+                            )
                     when {
                         isSharedFile -> {
                             collectedFiles.add(text ?: uri.toString())
                             isAuxiliaryOnly = true
                         }
+
                         mime.startsWith("image/") -> {
                             context.contentResolver.openInputStream(uri)?.use { input ->
                                 val rawBytes = input.readBytes()
@@ -96,13 +99,16 @@ class ClipboardReadHandler {
                                 }
                             }
                         }
+
                         mime == ClipboardMimeTypes.MIME_RTF || mime == ClipboardMimeTypes.MIME_APPLICATION_RTF -> {
-                            val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                            val bytes =
+                                context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
                             if (text == null && html == null) {
                                 if (bytes != null) {
                                     val lastIdx = parsedItems.lastIndex
                                     if (lastIdx >= 0 && parsedItems[lastIdx].rtfBytes == null) {
-                                        parsedItems[lastIdx] = parsedItems[lastIdx].copy(rtfBytes = bytes)
+                                        parsedItems[lastIdx] =
+                                            parsedItems[lastIdx].copy(rtfBytes = bytes)
                                     } else if (collectedRtf == null) {
                                         collectedRtf = bytes
                                     }
@@ -112,11 +118,15 @@ class ClipboardReadHandler {
                                 rtfBytes = bytes
                             }
                         }
+
                         mime.isNotEmpty() -> {
                             if (requestedCustomSet.contains(mime) || targetFormat == mime) {
                                 context.contentResolver.openInputStream(uri)?.use { input ->
                                     collectedCustom.add(
-                                        WireCustomFormatEntry(format = mime, data = input.readBytes())
+                                        WireCustomFormatEntry(
+                                            format = mime,
+                                            data = input.readBytes()
+                                        )
                                     )
                                 }
                             }

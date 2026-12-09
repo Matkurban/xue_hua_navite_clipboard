@@ -14,6 +14,7 @@ import com.kurban.xue_hua_navite_clipboard.XueHuaClipboardContentProvider
 import com.kurban.xue_hua_navite_clipboard.constants.ClipboardMimeTypes
 import com.kurban.xue_hua_navite_clipboard.listener.ClipboardChangeTracker
 import com.kurban.xue_hua_navite_clipboard.storage.ClipboardShareFileStore
+import androidx.core.net.toUri
 
 class ClipboardWriteHandler(
     private val fileStore: ClipboardShareFileStore,
@@ -34,22 +35,16 @@ class ClipboardWriteHandler(
         val clipItems = mutableListOf<ClipData.Item>()
         val writtenFileNames = mutableSetOf<String>()
 
-        for (item in items) {
-            val plainText = item.plainText
-            val html = item.html
-            val rtfBytes = item.rtfBytes
-            val markdown = item.markdown
-            val uriStr = item.uri
-            val imageBytes = item.imageBytes
-            val imageMimeType = item.imageMimeType ?: ClipboardMimeTypes.DEFAULT_IMAGE_MIME
-            val files = item.files
-            val colorValue = item.colorValue
-            val customFormats = item.customFormats
+        for ((plainText, html, rtfBytes, markdown, uriStr, imageBytes, imageMimeType1, files, _, colorValue, customFormats) in items) {
+            val imageMimeType = imageMimeType1 ?: ClipboardMimeTypes.DEFAULT_IMAGE_MIME
 
             val effectiveText = plainText
                 ?: markdown
                 ?: uriStr
-                ?: (if (colorValue != null) String.format("#%08X", colorValue and 0xFFFFFFFFL) else null)
+                ?: (if (colorValue != null) String.format(
+                    "#%08X",
+                    colorValue and 0xFFFFFFFFL
+                ) else null)
 
             if (effectiveText != null) {
                 mimeTypes.add(ClipDescription.MIMETYPE_TEXT_PLAIN)
@@ -82,7 +77,8 @@ class ClipboardWriteHandler(
                     bytes = imageBytes,
                     writtenFileNames = writtenFileNames,
                 )
-                primaryUri = XueHuaClipboardContentProvider.createUriForFile(context, imgFile, imageMimeType)
+                primaryUri =
+                    XueHuaClipboardContentProvider.createUriForFile(context, imgFile, imageMimeType)
                 mimeTypes.add(imageMimeType)
             }
 
@@ -108,7 +104,7 @@ class ClipboardWriteHandler(
             }
 
             if (!uriStr.isNullOrBlank()) {
-                val parsedUri = Uri.parse(uriStr)
+                val parsedUri = uriStr.toUri()
                 mimeTypes.add(ClipDescription.MIMETYPE_TEXT_URILIST)
                 if (primaryUri == null) {
                     primaryUri = parsedUri
@@ -133,7 +129,7 @@ class ClipboardWriteHandler(
                 mimeTypes.add(ClipboardMimeTypes.MIME_SHARED_FILE)
                 for (filePath in files) {
                     val fileUri: Uri = when {
-                        filePath.startsWith("content://") -> Uri.parse(filePath)
+                        filePath.startsWith("content://") -> filePath.toUri()
                         else -> {
                             val dest = fileStore.copySharedFile(
                                 context = context,
@@ -152,9 +148,7 @@ class ClipboardWriteHandler(
             }
 
             if (!customFormats.isNullOrEmpty()) {
-                for (entry in customFormats) {
-                    val mime = entry.format
-                    val data = entry.data
+                for ((mime, data) in customFormats) {
                     mimeTypes.add(mime)
                     val customFile = fileStore.writeBytesFile(
                         context = context,
@@ -163,7 +157,8 @@ class ClipboardWriteHandler(
                         bytes = data,
                         writtenFileNames = writtenFileNames,
                     )
-                    val cUri = XueHuaClipboardContentProvider.createUriForFile(context, customFile, mime)
+                    val cUri =
+                        XueHuaClipboardContentProvider.createUriForFile(context, customFile, mime)
                     clipItems.add(ClipData.Item(null, null, null, cUri))
                 }
             }
@@ -172,32 +167,30 @@ class ClipboardWriteHandler(
         if (clipItems.isEmpty()) return false
 
         val description = ClipDescription(label, mimeTypes.toTypedArray())
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            val extras = PersistableBundle()
-            if (isSensitive) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    extras.putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true)
-                } else {
-                    extras.putBoolean(ClipboardMimeTypes.EXTRA_IS_SENSITIVE_COMPAT, true)
-                }
+        val extras = PersistableBundle()
+        if (isSensitive) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                extras.putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true)
+            } else {
+                extras.putBoolean(ClipboardMimeTypes.EXTRA_IS_SENSITIVE_COMPAT, true)
             }
-            val firstItem = items.firstOrNull()
-            val markdown = firstItem?.markdown
-            if (markdown != null) {
-                extras.putString(ClipboardMimeTypes.MIME_MARKDOWN, markdown)
-            }
-            val colorValue = firstItem?.colorValue
-            if (colorValue != null) {
-                extras.putLong(ClipboardMimeTypes.MIME_COLOR, colorValue)
-            }
-            if (firstItem != null) {
-                extras.putString(
-                    ClipboardMimeTypes.MIME_FILE_COPY_MODE,
-                    if (firstItem.fileCopyMode == WireFileCopyMode.CUT) "cut" else "copy",
-                )
-            }
-            description.extras = extras
         }
+        val firstItem = items.firstOrNull()
+        val markdown = firstItem?.markdown
+        if (markdown != null) {
+            extras.putString(ClipboardMimeTypes.MIME_MARKDOWN, markdown)
+        }
+        val colorValue = firstItem?.colorValue
+        if (colorValue != null) {
+            extras.putLong(ClipboardMimeTypes.MIME_COLOR, colorValue)
+        }
+        if (firstItem != null) {
+            extras.putString(
+                ClipboardMimeTypes.MIME_FILE_COPY_MODE,
+                if (firstItem.fileCopyMode == WireFileCopyMode.CUT) "cut" else "copy",
+            )
+        }
+        description.extras = extras
 
         val clipData = ClipData(description, clipItems.first())
         for (i in 1 until clipItems.size) {

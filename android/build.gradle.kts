@@ -2,7 +2,7 @@ group = "com.kurban.xue_hua_navite_clipboard"
 version = "1.0.0"
 
 buildscript {
-    val kotlinVersion = "2.4.10"
+    val kotlinVersion = "2.4.0"
     repositories {
         google()
         mavenCentral()
@@ -28,7 +28,7 @@ plugins {
 android {
     namespace = "com.kurban.xue_hua_navite_clipboard"
 
-    compileSdk = 36
+    compileSdk = 37
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -37,10 +37,10 @@ android {
 
     sourceSets {
         getByName("main") {
-            java.srcDirs("src/main/kotlin")
+            java.directories.add("src/main/kotlin")
         }
         getByName("test") {
-            java.srcDirs("src/test/kotlin")
+            java.directories.add("src/test/kotlin")
         }
     }
 
@@ -73,5 +73,5 @@ kotlin {
 
 dependencies {
     testImplementation("org.jetbrains.kotlin:kotlin-test")
-    testImplementation("org.mockito:mockito-core:5.0.0")
+    testImplementation("org.mockito:mockito-core:5.25.0")
 }

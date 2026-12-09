@@ -13,3 +13,4 @@ key.properties
 **/*.keystore
 **/*.jks
 build/
+/gradle/gradle-daemon-jvm.properties

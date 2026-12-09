@@ -16,43 +16,40 @@ class ClipboardMetadataHandler(
         manager: ClipboardManager?,
         detectPatterns: Boolean,
     ): WireClipboardMetadata {
-        val desc = manager?.primaryClipDescription
-        if (desc == null) {
-            return WireClipboardMetadata(
-                changeCount = changeTracker.currentCount().toLong(),
-                timestampMs = null,
-                itemCount = 0L,
-                hasPlainText = false,
-                hasHtml = false,
-                hasRtf = false,
-                hasMarkdown = false,
-                hasUri = false,
-                hasImage = false,
-                hasFiles = false,
-                hasColor = false,
-                rawPlatformFormats = emptyList(),
-                detectedPatterns = emptyList(),
-            )
-        }
+        val desc = manager?.primaryClipDescription ?: return WireClipboardMetadata(
+            changeCount = changeTracker.currentCount().toLong(),
+            timestampMs = null,
+            itemCount = 0L,
+            hasPlainText = false,
+            hasHtml = false,
+            hasRtf = false,
+            hasMarkdown = false,
+            hasUri = false,
+            hasImage = false,
+            hasFiles = false,
+            hasColor = false,
+            rawPlatformFormats = emptyList(),
+            detectedPatterns = emptyList(),
+        )
 
         val mimeList = mutableListOf<String>()
         for (i in 0 until desc.mimeTypeCount) {
             mimeList.add(desc.getMimeType(i))
         }
 
-        val extras = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) desc.extras else null
+        val extras = desc.extras
         val hasPlainText = desc.hasMimeType(ClipDescription.MIMETYPE_TEXT_PLAIN)
         val hasHtml = desc.hasMimeType(ClipDescription.MIMETYPE_TEXT_HTML)
         val hasRtf = desc.hasMimeType(ClipboardMimeTypes.MIME_RTF) ||
-            desc.hasMimeType(ClipboardMimeTypes.MIME_APPLICATION_RTF)
+                desc.hasMimeType(ClipboardMimeTypes.MIME_APPLICATION_RTF)
         val hasMarkdown = desc.hasMimeType(ClipboardMimeTypes.MIME_MARKDOWN) ||
-            (extras?.containsKey(ClipboardMimeTypes.MIME_MARKDOWN) == true)
+                (extras?.containsKey(ClipboardMimeTypes.MIME_MARKDOWN) == true)
         val hasUri = desc.hasMimeType(ClipDescription.MIMETYPE_TEXT_URILIST)
         val hasImage = desc.hasMimeType("image/*")
         val hasFiles = extras?.containsKey(ClipboardMimeTypes.MIME_FILE_COPY_MODE) == true ||
-            desc.hasMimeType(ClipboardMimeTypes.MIME_SHARED_FILE)
+                desc.hasMimeType(ClipboardMimeTypes.MIME_SHARED_FILE)
         val hasColor = desc.hasMimeType(ClipboardMimeTypes.MIME_COLOR) ||
-            (extras?.containsKey(ClipboardMimeTypes.MIME_COLOR) == true)
+                (extras?.containsKey(ClipboardMimeTypes.MIME_COLOR) == true)
 
         val timestampMs = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             desc.timestamp.takeIf { it > 0 }

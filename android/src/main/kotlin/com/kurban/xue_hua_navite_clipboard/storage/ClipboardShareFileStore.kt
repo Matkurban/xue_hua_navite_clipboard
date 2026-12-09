@@ -1,11 +1,11 @@
 package com.kurban.xue_hua_navite_clipboard.storage
 
 import android.content.Context
-import android.net.Uri
 import com.kurban.xue_hua_navite_clipboard.XueHuaClipboardContentProvider
 import java.io.File
 import java.io.FileOutputStream
 import java.util.concurrent.atomic.AtomicLong
+import androidx.core.net.toUri
 
 class ClipboardShareFileStore {
     private val sequence = AtomicLong(0L)
@@ -33,7 +33,7 @@ class ClipboardShareFileStore {
     ): File {
         val shareDir = XueHuaClipboardContentProvider.getShareDir(context)
         val src = if (filePath.startsWith("file://")) {
-            File(Uri.parse(filePath).path ?: filePath)
+            File(filePath.toUri().path ?: filePath)
         } else {
             File(filePath)
         }

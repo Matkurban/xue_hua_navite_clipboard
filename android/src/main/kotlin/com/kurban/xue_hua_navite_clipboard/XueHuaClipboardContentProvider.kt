@@ -71,7 +71,7 @@ class XueHuaClipboardContentProvider : ContentProvider() {
         return cursor
     }
 
-    override fun getType(uri: Uri): String? {
+    override fun getType(uri: Uri): String {
         val explicitMime = uri.getQueryParameter("mime")
         if (!explicitMime.isNullOrBlank()) {
             return explicitMime
@@ -86,7 +86,8 @@ class XueHuaClipboardContentProvider : ContentProvider() {
 
     override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor? {
         val ctx = context ?: throw FileNotFoundException("Context is null")
-        val fileName = uri.lastPathSegment ?: throw FileNotFoundException("Missing file name in $uri")
+        val fileName =
+            uri.lastPathSegment ?: throw FileNotFoundException("Missing file name in $uri")
         val file = File(getShareDir(ctx), File(fileName).name)
         if (!file.exists()) {
             throw FileNotFoundException("Clipboard shared file not found: ${file.absolutePath}")
