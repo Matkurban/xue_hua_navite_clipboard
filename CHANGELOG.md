@@ -1,3 +1,7 @@
+## 1.2.1
+
+* fix ios and macos build error
+
 ## 1.2.0
 
 * fix(web): remove DOM `paste` event listener (keeping `copy` and `cut` only) so pasting no longer emits false change events or breaks sensitive-data expiration clearing, and catch async errors inside the expiration timer callback.

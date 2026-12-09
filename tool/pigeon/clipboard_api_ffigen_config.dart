@@ -81,7 +81,6 @@ Future<void> main(List<String> args) async {
         classes.contains(d.name) || enums.contains(d.name),
     output: Output(
       module: 'xue_hua_navite_clipboard',
-      assetId: 'package:xue_hua_navite_clipboard/xue_hua_navite_clipboard_objc_gen.dylib',
       dartFile: Uri.file('lib/src/pigeon/clipboard_api.g.ffi.dart'),
       objectiveCFile: Uri.file(
         'ios/xue_hua_navite_clipboard/Sources/xue_hua_navite_clipboard_objc_gen/ClipboardApi.g.m',
