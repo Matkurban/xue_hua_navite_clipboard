@@ -53,7 +53,6 @@ class XueHuaNaviteClipboardWeb implements ClipboardBackend {
     }).toJS;
     web.window.document.addEventListener('copy', _domClipboardListener);
     web.window.document.addEventListener('cut', _domClipboardListener);
-    web.window.document.addEventListener('paste', _domClipboardListener);
   }
 
   void _stopDomListening() {
@@ -62,7 +61,6 @@ class XueHuaNaviteClipboardWeb implements ClipboardBackend {
     }
     web.window.document.removeEventListener('copy', _domClipboardListener);
     web.window.document.removeEventListener('cut', _domClipboardListener);
-    web.window.document.removeEventListener('paste', _domClipboardListener);
     _domClipboardListener = null;
   }
 
@@ -112,7 +110,11 @@ class XueHuaNaviteClipboardWeb implements ClipboardBackend {
         final targetCount = _changeCount;
         _expirationTimer = Timer(options.expiration!, () async {
           if (_changeCount == targetCount) {
-            await clear(buffer: options.buffer);
+            try {
+              await clear(buffer: options.buffer);
+            } catch (_) {
+              // 忽略后台失去焦点或权限受限时的过期清理异常
+            }
           }
         });
       }

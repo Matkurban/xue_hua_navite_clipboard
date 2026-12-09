@@ -8,9 +8,9 @@
 #include <functional>
 #include <memory>
 #include <optional>
-#include <string>
 
 #include "clipboard_api.g.h"
+#include "listener/clipboard_listener.h"
 
 namespace xue_hua_navite_clipboard {
 
@@ -52,10 +52,7 @@ class XueHuaNaviteClipboardPlugin : public flutter::Plugin,
 
   flutter::PluginRegistrarWindows *registrar_ = nullptr;
   std::unique_ptr<ClipboardFlutterApi> flutter_api_;
-  bool is_listening_ = false;
-  int window_proc_id_ = -1;
-  HWND listening_hwnd_ = nullptr;
-  DWORD last_sequence_number_ = 0;
+  ClipboardListener listener_;
 };
 
 }  // namespace xue_hua_navite_clipboard

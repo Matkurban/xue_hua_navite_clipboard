@@ -16,6 +16,17 @@ list(APPEND PLUGIN_SOURCES
   "clipboard_api.g.cc"
   "clipboard_api.g.h"
   "xue_hua_navite_clipboard_plugin.cc"
+  "models/stored_clipboard_payload.h"
+  "utils/gtk_clipboard_utils.cc"
+  "utils/gtk_clipboard_utils.h"
+  "handlers/clipboard_write_handler.cc"
+  "handlers/clipboard_write_handler.h"
+  "handlers/clipboard_read_handler.cc"
+  "handlers/clipboard_read_handler.h"
+  "handlers/clipboard_metadata_handler.cc"
+  "handlers/clipboard_metadata_handler.h"
+  "listener/clipboard_change_tracker.cc"
+  "listener/clipboard_change_tracker.h"
 )
 
 # Define the plugin library target. Its name must not be changed (see comment
@@ -38,8 +49,9 @@ target_compile_definitions(${PLUGIN_NAME} PRIVATE FLUTTER_PLUGIN_IMPL)
 
 # Source include directories and library dependencies. Add any plugin-specific
 # dependencies here.
-target_include_directories(${PLUGIN_NAME} INTERFACE
-  "${CMAKE_CURRENT_SOURCE_DIR}/include")
+target_include_directories(${PLUGIN_NAME}
+  INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/include"
+  PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(${PLUGIN_NAME} PRIVATE flutter)
 target_link_libraries(${PLUGIN_NAME} PRIVATE PkgConfig::GTK)
 

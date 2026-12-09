@@ -4,7 +4,7 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'xue_hua_navite_clipboard'
-  s.version          = '1.1.1'
+  s.version          = '1.2.0'
   s.summary          = 'Cross-platform full-featured native clipboard plugin for Flutter.'
   s.description      = <<-DESC
 Cross-platform full-featured native clipboard plugin for Flutter (Android, iOS, macOS, Windows, Linux, Web).

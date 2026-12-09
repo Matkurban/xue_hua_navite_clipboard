@@ -318,6 +318,24 @@ void main() {
     },
   );
 
+  test('writeItems expiration timer swallows clear errors without uncaught exception', () async {
+    setHostHandler('clear', (args) async {
+      throw PlatformException(
+        code: 'PERMISSION_DENIED',
+        message: 'clipboard unavailable in background',
+      );
+    });
+
+    await backend.writeItems(
+      const <ClipboardDataItem>[ClipboardDataItem(plainText: 'secret')],
+      options: const ClipboardWriteOptions(
+        isSensitive: true,
+        expiration: Duration(milliseconds: 20),
+      ),
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 60));
+  });
+
   test('setPollingInterval clamps below 100ms', () async {
     await backend.setPollingInterval(const Duration(milliseconds: 20));
     expect(lastPollingIntervalMs, 100);
