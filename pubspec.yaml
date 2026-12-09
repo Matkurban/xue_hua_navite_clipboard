@@ -34,7 +34,7 @@ dev_dependencies:
   swiftgen: ^0.2.0
   path: ^1.9.1
   pub_semver: ^2.2.1
-  jnigen: ^1.1.0
+  jnigen: ^1.1.1
   logging: ^1.3.0
 
 flutter:
